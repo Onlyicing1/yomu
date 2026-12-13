@@ -79,6 +79,31 @@ class JapaneseWordBreakdownTest {
     }
 
     @Test
+    fun `a kana verb puts the entry of its part of speech first`() = runTest {
+        // 射る, 炒る, 要る and 居る all read いる; only 居る is an ichidan verb usually written in kana.
+        val be = breakdown().words("犬がいる").word("いる")
+
+        assertEquals(1577980L, be.entries.first().id)
+    }
+
+    @Test
+    fun `a kana word puts the entry usually written in kana first`() = runTest {
+        // Each has an older entry first in the dictionary: 繰る (a godan verb), 看る (also ichidan), 琴.
+        val words = breakdown().words("友達がくる。テレビをみる。そのこと")
+
+        assertEquals(1547720L, words.word("くる").entries.first().id)
+        assertEquals(1259290L, words.word("みる").entries.first().id)
+        assertEquals(1313580L, words.word("こと").entries.first().id)
+    }
+
+    @Test
+    fun `a kana word keeps every entry the dictionary has`() = runTest {
+        val be = breakdown().words("いる").single()
+
+        assertEquals(setOf(1322180L, 1391500L, 1546640L, 1577980L), be.entries.map { it.id }.toSet())
+    }
+
+    @Test
     fun `punctuation and spaces have no reading and no entries`() = runTest {
         val words = breakdown().words("おい、待て！ 今日")
 
