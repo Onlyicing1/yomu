@@ -45,6 +45,7 @@ import com.yomu.app.overlay.TranslationStatusOverlay
 import com.yomu.app.overlay.boundsOnScreen
 import com.yomu.app.overlay.stageMessage
 import com.yomu.app.overlay.stageStep
+import com.yomu.app.db.SavedWordDao
 import com.yomu.app.db.entities.ModelStatus
 import com.yomu.app.db.entities.ModelType
 import com.yomu.app.translation.ResourceLimitsStore
@@ -108,6 +109,7 @@ class OverlayService : Service() {
     @Inject lateinit var readingDirectionStore: ReadingDirectionStore
     @Inject lateinit var yomuScreens: YomuScreens
     @Inject lateinit var wordBreakdown: WordBreakdown
+    @Inject lateinit var savedWordDao: SavedWordDao
 
     private var readingModelFiles: List<File> = emptyList()
     private val pageRecall = PageRecall()
@@ -242,7 +244,7 @@ class OverlayService : Service() {
         }
         pageAside = HideableWindows(pageWindows)
         // Read as each card opens, so a flip in Settings reaches the next card with no listener.
-        val learning = CardLearning({ LearningModeStore(sharedPreferences).load() }, wordBreakdown, mainScope)
+        val learning = CardLearning({ LearningModeStore(sharedPreferences).load() }, wordBreakdown, mainScope, savedWords = savedWordDao)
         translationRenderOverlay = TranslationRenderOverlay(
             this, pageAside, { term, rendering -> NameGlossaryStore(sharedPreferences).save(term, rendering) }, learning, displayProbe::size
         )
