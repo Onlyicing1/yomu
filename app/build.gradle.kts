@@ -50,6 +50,15 @@ android {
 
     testOptions { unitTests.isIncludeAndroidResources = true }
 
+    // The AnkiDroid API library ships AnkiDroid's own lint rules, which are written for AnkiDroid's code, not Yomu's.
+    lint {
+        disable += setOf(
+            "DirectSystemCurrentTimeMillisUsage", "DirectSystemTimeInstantiation", "DirectCalendarInstanceUsage",
+            "DirectDateInstantiation", "DirectGregorianInstantiation", "InconsistentAnnotationUsage",
+            "DuplicateCrowdInStrings", "DuplicateTextInPreferencesXml"
+        )
+    }
+
     buildFeatures { compose = true }
 
     packaging {
@@ -98,6 +107,9 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
     implementation("io.coil-kt:coil-compose:2.7.0")
+
+    // LGPL-3.0, used unmodified as a separate library (ADR-0028).
+    implementation("com.github.ankidroid:Anki-Android:api-v1.1.0")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.18")
